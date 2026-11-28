@@ -3,6 +3,8 @@ from .motor import carregar_tabela, traduzir_palavra
 from .codificador import converter_para_unicode, gerar_bytes_binario, converter_para_binario
 from .readers.seletor import seletor
 
+import logging
+logger = logging.getLogger(__name__)
 
 def traduzir_arquivo(caminho_livro, tabela="ptbr"):
     regras = carregar_tabela(tabela)
@@ -47,15 +49,15 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
 
 
 def executar(caminho_livro, tabela="ptbr", caminho_saida="libraille_livro"):
-    print("Tradutor Libraille iniciado!")
+    logger.info("Tradutor Libraille iniciado!")
 
     resultado = traduzir_arquivo(caminho_livro=caminho_livro, tabela=tabela)
 
-    print(f"Total de blocos processados: {resultado['total_blocos']}\n")
-    print(f"Texto Original (Último bloco): {resultado['ultimo_texto_original']}\n")
-    print(f"Tradução do último bloco em Braille: {resultado['ultimo_bloco_braille']}\n")
-    print(f"Contagem total caracteres Braille do livro: {resultado['total_caracteres_braille']}\n")
-    print(f"Tradução completa do livro: {resultado['texto_braille']}\n")
+    logger.info(f"Total de blocos processados: {resultado['total_blocos']}\n")
+    logger.info(f"Texto Original (Último bloco): {resultado['ultimo_texto_original']}\n")
+    logger.info(f"Tradução do último bloco em Braille: {resultado['ultimo_bloco_braille']}\n")
+    logger.info(f"Contagem total caracteres Braille do livro: {resultado['total_caracteres_braille']}\n")
+    logger.info(f"Tradução completa do livro: {resultado['texto_braille']}\n")
 
     arquivo_gerado = converter_para_binario(list(resultado["bytes_binario"]), caminho_saida)
-    print(f"Ficheiro {arquivo_gerado} criado com sucesso!\n")
+    logger.info(f"Ficheiro {arquivo_gerado} criado com sucesso!\n")
