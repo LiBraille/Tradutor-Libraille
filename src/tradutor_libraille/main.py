@@ -13,11 +13,13 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
     blocos = seletor(caminho_livro)
 
     numeros_totais = []
+    blocos_traduzidos = []
     ultimo_texto = ""
     ultimo_bloco = []
 
     for bloco in blocos:
         texto_original = bloco["texto"]
+        tipo_bloco = bloco["tipo"]
 
         if not texto_original.strip():
             continue
@@ -26,6 +28,7 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
         palavras_limpas = normalizar_texto(texto_original)
 
         bloco_atual = []
+
         for palavra in palavras_limpas:
             numeros = traduzir_palavra(palavra, regras)
             bloco_atual.extend(numeros)
@@ -33,6 +36,11 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
 
         numeros_totais.extend(bloco_atual)
         numeros_totais.append(0)
+
+        blocos_traduzidos.append({
+            "tipo": tipo_bloco,
+            "celulas": bloco_atual
+        })
 
         ultimo_bloco = bloco_atual
 
@@ -45,8 +53,9 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
         "texto_braille": ver_resultado,
         "ultimo_bloco_braille": resultado_ultimo_bloco,
         "ultimo_texto_original": ultimo_texto,
-        "total_blocos": len(blocos),
+        "total_blocos": len(blocos_traduzidos),
         "total_caracteres_braille": len(ver_resultado),
+        "blocos_traduzidos": blocos_traduzidos,
     }
 
 
@@ -62,5 +71,5 @@ def executar(caminho_livro, tabela="ptbr", caminho_saida="libraille_livro"):
     logger.info(f"Contagem total caracteres Braille do livro: {resultado['total_caracteres_braille']}\n")
     logger.info(f"Tradução completa do livro: {resultado['texto_braille']}\n")
 
-    arquivo_gerado = converter_para_binario(list(resultado["bytes_binario"]), caminho_saida)
+    arquivo_gerado = converter_para_binario(resultado["blocos_traduzidos"], caminho_saida)
     logger.info(f"Ficheiro {arquivo_gerado} criado com sucesso!\n")
