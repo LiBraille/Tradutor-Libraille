@@ -3,6 +3,10 @@ from importlib.resources import files
 
 
 def carregar_tabela(tabela_nome="ptbr"):
+    tabela_nome = str(tabela_nome)
+    if tabela_nome.lower().endswith(".json"):
+        tabela_nome = tabela_nome[:-5]
+
     caminho = files("tradutor_libraille").joinpath("tables", f"{tabela_nome}.json")
 
     with caminho.open("r", encoding="utf-8") as ficheiro:
