@@ -1,7 +1,9 @@
 from .normalizador import normalizar_texto
 from .motor import carregar_tabela, traduzir_palavra
 from .codificador import converter_para_unicode, gerar_bytes_binario, converter_para_binario
+
 from .readers.seletor import seletor
+from .logging_config import configurar_logging
 
 import logging
 logger = logging.getLogger(__name__)
@@ -49,6 +51,7 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
 
 
 def executar(caminho_livro, tabela="ptbr", caminho_saida="libraille_livro"):
+    configurar_logging()
     logger.info("Tradutor Libraille iniciado!")
 
     resultado = traduzir_arquivo(caminho_livro=caminho_livro, tabela=tabela)
