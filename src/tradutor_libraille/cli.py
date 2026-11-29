@@ -1,9 +1,12 @@
 import argparse
 from pathlib import Path
 from .main import executar
+from .logging_config import configurar_logging
 
 
 def main():
+    configurar_logging()
+
     parser = argparse.ArgumentParser(
         prog="libraille",
         description="Traduz arquivos de texto para braille, gerando um arquivo binário (.bin).",
