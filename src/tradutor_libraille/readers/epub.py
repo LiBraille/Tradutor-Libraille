@@ -1,3 +1,4 @@
+import logging
 import ebooklib
 from ebooklib import epub
 from bs4 import BeautifulSoup  # Usa o beautifulsoup para limpar código (html, xml e outros)
@@ -6,7 +7,7 @@ from bs4 import BeautifulSoup  # Usa o beautifulsoup para limpar código (html, 
 def extrair_epub(caminho_arquivo):
     # Abertura de epub
     livro = epub.read_epub(caminho_arquivo)
-    print("Livro aberto com sucesso!")
+    logging.info("Livro aberto com sucesso!")
     
     # Lista para armazenar blocos de texto
     blocos_de_texto = []
