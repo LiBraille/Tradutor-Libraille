@@ -9,7 +9,7 @@ def configurar_logging(nivel=logging.INFO):
         logger_raiz.removeHandler(handler)
         handler.close()
 
-    handler_terminal = logging.StreamHandler(sys.stderr)
+    handler_terminal = logging.StreamHandler(sys.stdout)
     handler_terminal.setFormatter(
         logging.Formatter("%(levelname)s: %(message)s")
     )
