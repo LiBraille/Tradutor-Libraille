@@ -1,7 +1,6 @@
 from .normalizador import normalizar_texto
-from .motor import carregar_tabela, traduzir_palavra
-from .codificador import converter_para_unicode, gerar_bytes_binario, converter_para_binario
-
+from .motor import (carregar_tabela, traduzir_palavra, identificar_desconhecidos)
+from .codificador import converter_para_unicode, gerar_bytes_binario, converter_para_binario 
 from .readers.seletor import seletor
 from .logging_config import configurar_logging
 
@@ -14,6 +13,7 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
 
     numeros_totais = []
     blocos_traduzidos = []
+    caracteres_desconhecidos = {}
     ultimo_texto = ""
     ultimo_bloco = []
 
@@ -30,6 +30,7 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
         bloco_atual = []
 
         for palavra in palavras_limpas:
+            for caractere in identificar_desconhecidos(palavra, regras): caracteres_desconhecidos[caractere] = caracteres_desconhecidos.get(caractere, 0) + 1
             numeros = traduzir_palavra(palavra, regras)
             bloco_atual.extend(numeros)
             bloco_atual.append(0)
@@ -56,6 +57,7 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
         "total_blocos": len(blocos_traduzidos),
         "total_caracteres_braille": len(ver_resultado),
         "blocos_traduzidos": blocos_traduzidos,
+        "caracteres_desconhecidos": caracteres_desconhecidos,
     }
 
 
@@ -64,6 +66,10 @@ def executar(caminho_livro, tabela="ptbr", caminho_saida="libraille_livro"):
     logger.info("Tradutor Libraille iniciado!")
 
     resultado = traduzir_arquivo(caminho_livro=caminho_livro, tabela=tabela)
+    if resultado["caracteres_desconhecidos"]:
+        logger.warning("Caracteres não suportados encontrados:")
+        for caractere, quantidade in resultado["caracteres_desconhecidos"].items():
+            logger.warning("Caractere %r: %d ocorrência(s)", caractere, quantidade)
 
     logger.info(f"Total de blocos processados: {resultado['total_blocos']}\n")
     logger.info(f"Texto Original (Último bloco): {resultado['ultimo_texto_original']}\n")
