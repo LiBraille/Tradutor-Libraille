@@ -2,6 +2,7 @@ import logging
 import ebooklib
 from ebooklib import epub
 from bs4 import BeautifulSoup  # Usa o beautifulsoup para limpar código (html, xml e outros)
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -25,9 +26,9 @@ def extrair_epub(caminho_arquivo):
         
         # Procura de conteúdo
         for elemento in texto_limpo.find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p']):
-            texto = elemento.get_text(strip=True)
-            # (get_text() com strip=True é para remover espaços em branco e quebra de linha)
-            
+            texto = elemento.get_text(separator=" ", strip=True)
+            texto = re.sub(r"\s+([,.;:!?])", r"\1", texto)
+
             if texto:
                 # Define se é título ou parágrafo baseado na tag html
                 if elemento.name.startswith('h'):
