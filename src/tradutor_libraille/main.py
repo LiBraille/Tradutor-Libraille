@@ -1,15 +1,36 @@
+
+from pathlib import Path
+import json
+import logging
+
 from .normalizador import normalizar_texto
 from .motor import (carregar_tabela, traduzir_palavra, identificar_desconhecidos)
-from .codificador import converter_para_unicode, gerar_bytes_binario, converter_para_binario 
+from .codificador import converter_para_unicode, gerar_bytes_binario, converter_para_binario
 from .readers.seletor import seletor
 from .logging_config import configurar_logging
 
-import logging
 logger = logging.getLogger(__name__)
 
+
 def traduzir_arquivo(caminho_livro, tabela="ptbr"):
-    regras = carregar_tabela(tabela)
-    blocos = seletor(caminho_livro)
+    if not Path(caminho_livro).is_file():
+        logger.warning("Arquivo não encontrado ou caminho inválido: %s", caminho_livro)
+        return None
+
+    try:
+        regras = carregar_tabela(tabela)
+    except FileNotFoundError:
+        logger.warning("Tabela Braille não encontrada: %s", tabela)
+        return None
+    except json.JSONDecodeError:
+        logger.warning("Arquivo JSON da tabela está inválido: %s", tabela)
+        return None
+
+    try:
+        blocos = seletor(caminho_livro)
+    except FileNotFoundError:
+        logger.warning("Não foi possível localizar o arquivo: %s", caminho_livro)
+        return None
 
     numeros_totais = []
     blocos_traduzidos = []
@@ -30,7 +51,9 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
         bloco_atual = []
 
         for palavra in palavras_limpas:
-            for caractere in identificar_desconhecidos(palavra, regras): caracteres_desconhecidos[caractere] = caracteres_desconhecidos.get(caractere, 0) + 1
+            for caractere in identificar_desconhecidos(palavra, regras):
+                caracteres_desconhecidos[caractere] = caracteres_desconhecidos.get(caractere, 0) + 1
+
             numeros = traduzir_palavra(palavra, regras)
             bloco_atual.extend(numeros)
             bloco_atual.append(0)
@@ -44,6 +67,10 @@ def traduzir_arquivo(caminho_livro, tabela="ptbr"):
         })
 
         ultimo_bloco = bloco_atual
+
+    if not blocos_traduzidos:
+        logger.warning("O arquivo não possui conteúdo válido para tradução.")
+        return None
 
     resultado_ultimo_bloco = converter_para_unicode(ultimo_bloco)
     ver_resultado = converter_para_unicode(numeros_totais)
@@ -66,6 +93,10 @@ def executar(caminho_livro, tabela="ptbr", caminho_saida="libraille_livro"):
     logger.info("Tradutor Libraille iniciado!")
 
     resultado = traduzir_arquivo(caminho_livro=caminho_livro, tabela=tabela)
+
+    if resultado is None:
+        return
+
     if resultado["caracteres_desconhecidos"]:
         logger.warning("Caracteres não suportados encontrados:")
         for caractere, quantidade in resultado["caracteres_desconhecidos"].items():
